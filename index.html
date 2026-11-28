@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f3ef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Studio Armony Pilates</title>
+<style>
+:root{--bg:#f4f4ef;--card:#fff;--fg:#1c1c19;--fg2:#55544e;--mut:#7a796f;--line:#e3e2da;--accent:#364086;--accent-ink:#fff;--hd-bg:#edf0f9;--hd-line:#dadde7;--hd-sub:#6c7191;--logo:#1a12ee;--warn:#8a5a00;--warn-bg:#fff4dc;--hol:#a3473a;--hol-bg:#fbefed}
+@media(prefers-color-scheme:dark){:root{--bg:#121211;--card:#1b1b19;--fg:#f0efec;--fg2:#c3c2b7;--mut:#9a998f;--line:#2e2e2b;--accent:#9aa6f0;--accent-ink:#0f1230;--hd-bg:#1d2030;--hd-line:#2e3350;--hd-sub:#9aa0c4;--logo:#8b91ff;--warn:#f0c46a;--warn-bg:#2a2314;--hol:#e28b7e;--hol-bg:#392321}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px}
+.hd{display:flex;align-items:center;gap:12px;background:var(--hd-bg);border:1px solid var(--hd-line);border-radius:18px;padding:10px 10px 10px 14px}
+.hd svg{width:20px;height:37px;flex:none}
+.hd .ht{flex:1;min-width:0}
+.hd h1{font-size:21px;margin:0;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--accent)}
+.hd .cap{display:block;font-size:11px;letter-spacing:.16em;color:var(--hd-sub);margin-top:3px}
+.hd .stamp{display:block;font-size:12px;color:var(--hd-sub);margin-top:1px}
+.ib{background:transparent;border:1px solid var(--hd-line);border-radius:12px;width:42px;height:42px;color:var(--accent);font-size:20px;cursor:pointer;flex:none}
+.ib:active{background:var(--hd-line)}
+.ib.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.banner{margin:10px 12px 0;padding:10px 12px;border-radius:12px;background:var(--warn-bg);color:var(--fg);border:1px solid var(--warn);font-size:14px}
+.banner[hidden]{display:none}
+main{padding:10px 12px}
+.view[hidden]{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;border:0;background:none;padding:10px 4px 9px;font-size:13px;color:var(--mut);cursor:pointer}
+nav button b{display:block;font-size:20px;font-weight:400;line-height:1.1}
+nav button[aria-selected=true]{color:var(--accent);font-weight:700}
+/* calendario */
+.wk{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.wk .arr{border:0;background:var(--card);border:1px solid var(--line);border-radius:10px;width:34px;height:52px;font-size:18px;cursor:pointer}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1}
+.day{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 0;text-align:center;cursor:pointer;min-width:0}
+.day small{display:block;font-size:11px;color:var(--mut)}
+.day b{display:block;font-size:17px;line-height:1.2}
+.day i{display:block;height:5px;width:5px;border-radius:50%;background:var(--accent);margin:1px auto 0;opacity:0}
+.day.has i{opacity:1}
+.day.sun small,.day.sun b{color:var(--mut)}
+.day.hol b{color:var(--hol)}
+.day.today{border-color:var(--accent)}
+.day[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.day[aria-pressed=true] small,.day[aria-pressed=true] b{color:var(--accent-ink)}
+.day[aria-pressed=true] i{background:var(--accent-ink)}
+.tools{display:flex;gap:8px;margin-bottom:8px}
+.tools button,.tools label{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px;text-align:center;cursor:pointer;font-size:14px}
+.tools button[aria-pressed=true]#togRen{border-color:var(--accent);color:var(--accent);font-weight:700}
+.tools input{position:absolute;opacity:0;width:1px;height:1px}
+h2{font-size:18px;margin:10px 0 2px}
+.sub{color:var(--fg2);font-size:14px;margin:0 0 10px}
+.closed{background:var(--hol-bg);color:var(--hol);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+.slot{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;border-left-width:6px}
+.slot.past{opacity:.55}
+.slot .t{font-weight:700;font-size:17px;min-width:52px}
+.slot .b{flex:1;min-width:0}
+.slot .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--fg2);margin-bottom:3px}
+.slot .h b{color:var(--fg)}
+.slot .n{font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.slot .n span{color:var(--mut);font-size:13px;white-space:nowrap}
+.empty{color:var(--mut);text-align:center;padding:28px 10px}
+.rn-div{border-top:1px solid var(--line);margin-top:6px;padding-top:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.rn{font-style:italic;color:var(--fg2);font-size:15px}
+.rn::before{content:"↻ ";font-style:normal;color:var(--accent);font-weight:700}
+.slot.ren-only{border-style:dashed;border-left-width:3px;background:transparent!important}
+.slot.ren-only .h b{font-style:italic}
+.un{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.un .rn-div{border:0;margin:0 0 4px;padding:0}
+.leg{font-size:12.5px;color:var(--mut);margin:-4px 0 10px}
+.day.hasren i{opacity:1;background:transparent;border:1.5px solid var(--accent);height:6px;width:6px}
+.day[aria-pressed=true].hasren i{border-color:var(--accent-ink)}
+/* abbonamenti */
+.bar{display:grid;gap:8px;margin-bottom:8px}
+.bar input[type=search],.bar select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.chips{display:flex;gap:6px}
+.chips button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 4px;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.cnt{color:var(--mut);font-size:13px;margin:4px 2px 8px}
+.sub-i{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;border-left-width:6px;cursor:pointer}
+.sub-i .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sub-i .r1 b{font-size:16px}
+.sub-i .r2{font-size:13px;color:var(--fg2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 12px}
+.st{font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);white-space:nowrap}
+.st.run{background:#e4f2e8;color:#1f5a33;border-color:#a9cfb4}.st.sus{background:#fff1d6;color:#7a5200;border-color:#e3c77f}.st.end{background:#eee;color:#555}
+@media(prefers-color-scheme:dark){.st.run{background:#1c3324;color:#9fd8b1;border-color:#2f5a3d}.st.sus{background:#3a2f12;color:#f0c46a;border-color:#6b5520}.st.end{background:#2a2a28;color:#bdbcb2}}
+dialog{border:0;border-radius:18px 18px 0 0;padding:0;width:100%;max-width:560px;margin:auto 0 0;background:var(--bg);color:var(--fg);max-height:88vh}
+@media(min-width:600px){dialog{margin:auto;border-radius:18px}}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.sheet{padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto;max-height:88vh}
+.sheet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sheet h3{margin:0;font-size:19px}
+.sheet .x{border:0;background:var(--card);border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;flex:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right}
+.ls{list-style:none;margin:0;padding:0}
+.ls li{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.ls li.p{color:var(--mut)}
+/* accesso */
+.login{max-width:380px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.login h2{margin:0 0 4px;text-transform:none}
+.login label{display:block;margin:12px 0 4px;font-size:14px;color:var(--fg2)}
+.login input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.login button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
+.err{color:var(--hol);font-size:14px;margin-top:10px;min-height:1.2em}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <svg viewBox="0 0 20 37" aria-hidden="true"><path d="M7 1.5C8 8 11.3 16 11.6 26c.1 3-1 5.2-2.6 6.7" fill="none" stroke="var(--logo)" stroke-width="2.5" stroke-linecap="round"/><path d="M8.5 32.2c3.6.9 6.4.2 9.5 1.1" fill="none" stroke="var(--logo)" stroke-width="2.1" stroke-linecap="round"/><circle cx="4.6" cy="31.4" r="2.8" fill="var(--logo)"/></svg>
+    <div class="ht"><h1>Studio Armony Pilates</h1><span class="cap">CRUSCOTTO GESTIONALE</span><span class="stamp" id="stamp">Nessun dato</span></div>
+    <button class="ib" id="refresh" aria-label="Aggiorna ora" title="Aggiorna ora">↻</button>
+  </div>
+</header>
+<div class="banner" id="banner" hidden></div>
+
+<main>
+  <section class="view" id="v-login" hidden>
+    <form class="login" id="loginForm" autocomplete="on">
+      <h2>Accedi</h2>
+      <p class="sub">Inserisci email e password per vedere i dati dello studio.</p>
+      <label for="em">Email</label>
+      <input id="em" type="email" autocomplete="username" required>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button type="submit" id="loginBtn">Entra</button>
+      <div class="err" id="loginErr" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="view" id="v-cal" hidden>
+    <div class="wk">
+      <button class="arr" id="wPrev" aria-label="Settimana precedente">‹</button>
+      <div class="days" id="days"></div>
+      <button class="arr" id="wNext" aria-label="Settimana successiva">›</button>
+    </div>
+    <div class="tools">
+      <button id="goToday">Oggi</button>
+      <label>Vai a data<input type="date" id="goDate"></label>
+      <button id="togRen" aria-pressed="true">↻ Rinnovi</button>
+    </div>
+    <h2 id="dayTitle"></h2>
+    <p class="sub" id="daySub"></p>
+    <p class="leg" id="dayLeg" hidden>↻ in corsivo = rinnovo previsto, non ancora una lezione.</p>
+    <div id="dayClosed"></div>
+    <div id="slots"></div>
+  </section>
+
+  <section class="view" id="v-sub" hidden>
+    <div class="bar">
+      <input type="search" id="q" placeholder="Cerca un nome" autocomplete="off">
+      <div class="chips" id="stChips">
+        <button data-v="run" aria-pressed="true">In corso</button>
+        <button data-v="sus" aria-pressed="false">Sospesi</button>
+        <button data-v="end" aria-pressed="false">Conclusi</button>
+        <button data-v="all" aria-pressed="false">Tutti</button>
+      </div>
+      <select id="tipSel" aria-label="Tipologia"><option value="">Tutte le tipologie</option></select>
+    </div>
+    <div class="cnt" id="subCount"></div>
+    <div id="subList"></div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="cal" aria-selected="true"><b>📅</b>Calendario</button>
+  <button data-v="sub" aria-selected="false"><b>🎟️</b>Abbonamenti</button>
+</nav>
+
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+
+<script src="armony-config.js"></script>
+<script>
+'use strict';
+const CFG=window.ARMONY_CONFIG||{};
+const SUPA_URL=CFG.supabaseUrl||'',SUPA_KEY=CFG.supabaseKey||'';
+const SESS_KEY='armony-phone-session-v1';
+const POLL_MS=120000;
+
+/* ---------- utilità ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const pad=n=>String(n).padStart(2,'0');
+const MESIL=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const GS=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+const COL=[['#E6F0E8','#88A991'],['#E5EDF5','#8CA9C0'],['#EFE7F2','#A58CAE'],['#F5EBDD','#C3A36E'],['#E9EEDC','#A6B27C'],['#F4E4E5','#C38F98']];
+const serial=(y,m,d)=>Math.floor(Date.UTC(y,m,d)/864e5)+25569;
+const parts=s=>{const x=new Date((s-25569)*864e5);return{y:x.getUTCFullYear(),m:x.getUTCMonth(),d:x.getUTCDate(),wd:x.getUTCDay()}};
+const dmy=s=>{if(s==null)return'—';const p=parts(s);return pad(p.d)+'/'+pad(p.m+1)+'/'+p.y};
+const isoOf=s=>{const p=parts(s);return p.y+'-'+pad(p.m+1)+'-'+pad(p.d)};
+const todaySerial=()=>{const n=new Date();return serial(n.getFullYear(),n.getMonth(),n.getDate())};
+const longDay=s=>{const p=parts(s);return GG[p.wd]+' '+p.d+' '+MESIL[p.m]+' '+p.y};
+const hourLabel=h=>pad(7+Number(h))+':00';
+function toDay(v){
+  if(v==null||v==='')return null;
+  if(typeof v==='number'&&isFinite(v))return Math.floor(v);
+  if(typeof v==='string'){let m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return serial(+m[1],+m[2]-1,+m[3]);
+    m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return serial(+m[3],+m[2]-1,+m[1])}
+  return null}
+
+/* festivi italiani (stessi del cruscotto sul PC) */
+const holCache=new Map();
+function holidays(year){
+  if(holCache.has(year))return holCache.get(year);
+  const E=[['01-01','Capodanno'],['01-06','Epifania'],['04-25','Festa della Liberazione'],['05-01','Festa del Lavoro'],['06-02','Festa della Repubblica'],['06-29','Santi Pietro e Paolo · festa patronale di Roma'],['08-15','Ferragosto'],['11-01','Ognissanti'],['12-08','Immacolata Concezione'],['12-25','Natale'],['12-26','Santo Stefano']],out=new Map();
+  for(const[md,n]of E){const[m,d]=md.split('-');out.set(serial(year,+m-1,+d),n)}
+  const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+  out.set(serial(year,month-1,day)+1,'Lunedì dell’Angelo');
+  holCache.set(year,out);return out}
+const holiday=d=>holidays(parts(d).y).get(d)||'';
+
+/* ---------- archivio locale (IndexedDB) ---------- */
+const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('armony-phone-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function kvGet(k){try{const db=await idb();return await new Promise(ok=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(undefined)})}catch(e){return undefined}}
+async function kvPut(k,v){try{const db=await idb();await new Promise((ok,ko)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>ko(t.error)})}catch(e){}}
+
+/* ---------- accesso e rete ---------- */
+let SESS=null;try{SESS=JSON.parse(localStorage.getItem(SESS_KEY)||'null')}catch(e){}
+const saveSess=s=>{SESS=s;try{s?localStorage.setItem(SESS_KEY,JSON.stringify(s)):localStorage.removeItem(SESS_KEY)}catch(e){}};
+const sessFrom=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),email:(j.user&&j.user.email)||(SESS&&SESS.email)||''});
+async function authCall(grant,body){
+  const r=await fetch(SUPA_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error_description||j.msg||j.message||('Errore '+r.status));e.status=r.status;throw e}
+  return j}
+let refreshing=null;
+async function getToken(){
+  if(!SESS)throw Object.assign(new Error('Accesso necessario'),{needLogin:true});
+  if(SESS.expires_at-60>Date.now()/1000)return SESS.access_token;
+  if(!refreshing)refreshing=(async()=>{
+    try{const j=await authCall('refresh_token',{refresh_token:SESS.refresh_token});saveSess(sessFrom(j))}
+    catch(e){if(e.status===400||e.status===401||e.status===403){saveSess(null);e.needLogin=true}throw e}
+    finally{refreshing=null}})();
+  await refreshing;return SESS.access_token}
+async function api(path){
+  const t=await getToken();
+  const r=await fetch(SUPA_URL+path,{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+t}});
+  if(r.status===401){saveSess(null);throw Object.assign(new Error('Accesso scaduto'),{needLogin:true})}
+  if(!r.ok)throw new Error('Errore '+r.status);
+  return r.json()}
+
+/* ---------- dati ---------- */
+let CACHE=null;      // {payload, updated_at, fetched_at}
+let IDX=null;        // indici calcolati
+let netOk=true;
+
+function buildIndex(payload){
+  const raw=(payload&&payload.raw)||{};
+  const cli=new Map((raw.cli||[]).map(c=>[Number(c.ID_cl),c]));
+  const pac=new Map((raw.pac||[]).filter(p=>p.Tipologia).map(p=>[Number(p.ID_pac),{name:String(p.Tipologia).trim(),max:Number(p.MaxAllievi)||1}]));
+  const isc=new Map();
+  for(const a of raw.isc||[]){if(a.ID_iscr===''||a.ID_iscr==null)continue;isc.set(Number(a.ID_iscr),a)}
+  const byDay=new Map(),bySub=new Map();
+  for(const l of raw.lez||[]){
+    const d=toDay(l.Giorno),h=Number(l.ID_orario),iid=Number(l.ID_iscr);
+    if(d==null||!(h>=1&&h<=13))continue;
+    if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push({h,iid});
+    if(!bySub.has(iid))bySub.set(iid,[]);bySub.get(iid).push({d,h})}
+  for(const v of bySub.values())v.sort((a,b)=>a.d-b.d||a.h-b.h);
+  const closures=(payload.closures||[]).map(x=>({from:Number(x.from),to:Number(x.to),label:String(x.label||'Chiusura studio'),h1:x.h1==null?null:Number(x.h1),h2:x.h2==null?null:Number(x.h2)})).filter(x=>isFinite(x.from)&&isFinite(x.to));
+  const ren=new Map();
+  for(const r of payload.forecast||[]){
+    const d=toDay(r.due);if(d==null)continue;
+    const h=(r.hours||[]).map(Number).find(x=>x>=1&&x<=13)||null;
+    if(!ren.has(d))ren.set(d,[]);ren.get(d).push({name:String(r.name||'Cliente'),h,tip:Number(r.tip)||1})}
+  return{raw,cli,pac,isc,byDay,bySub,closures,ren}}
+const cliName=c=>String((c&&(c.Nominativo||[c.Cognome,c.Nome].filter(Boolean).join(' ')||c.NominativoBreve||c.ID_cl))||'').trim()||'—';
+const part=x=>x.h1!=null&&x.h2!=null;
+function closureLabel(d){
+  const L=[],h=holiday(d);if(h)L.push(h);
+  if(IDX)for(const x of IDX.closures)if(!part(x)&&d>=x.from&&d<=x.to&&!L.includes(x.label))L.push(x.label);
+  return L.join(' · ')}
+function partialNote(d){
+  if(!IDX)return'';
+  return IDX.closures.filter(x=>part(x)&&d>=x.from&&d<=x.to).map(x=>x.label+' (dalle '+pad(7+x.h1)+':00 alle '+pad(8+x.h2)+':00)').join(' · ')}
+const tipColor=id=>COL[((Number(id)||1)-1)%COL.length];
+
+function daySlots(d){
+  if(!IDX)return[];
+  const map=new Map();
+  for(const l of IDX.byDay.get(d)||[]){
+    const a=IDX.isc.get(l.iid);if(!a)continue;
+    const tip=Number(a.Tipologia)||0,key=l.h+'|'+tip;
+    if(!map.has(key))map.set(key,{h:l.h,tip,people:[]});
+    const nl=Number(a['Numero lezioni']),list=IDX.bySub.get(l.iid)||[],pos=list.findIndex(x=>x.d===d&&x.h===l.h)+1;
+    map.get(key).people.push({name:cliName(IDX.cli.get(Number(a.ID_cliente))),lab:nl>0?pos+' / '+nl:(nl===-2?'singolo':nl===-1?'prova':''),last:nl>0&&pos===list.length&&pos>0})}
+  if(SHOW_REN)for(const r of IDX.ren.get(d)||[]){
+    if(r.h==null)continue;
+    const key=r.h+'|'+r.tip;
+    if(!map.has(key))map.set(key,{h:r.h,tip:r.tip,people:[]});
+    (map.get(key).ren=map.get(key).ren||[]).push(r.name)}
+  return[...map.values()].sort((a,b)=>a.h-b.h||a.tip-b.tip).map(s=>({...s,people:s.people.sort((p,q)=>p.name.localeCompare(q.name,'it')),ren:(s.ren||[]).sort((p,q)=>p.localeCompare(q,'it'))}))}
+function dayUnplaced(d){
+  if(!IDX||!SHOW_REN)return[];
+  return(IDX.ren.get(d)||[]).filter(r=>r.h==null).map(r=>r.name).sort((p,q)=>p.localeCompare(q,'it'))}
+const renCount=d=>IDX?(IDX.ren.get(d)||[]).length:0;
+
+function subsRows(){
+  if(!IDX)return[];
+  const T=todaySerial(),nowH=new Date().getHours(),out=[];
+  for(const[id,a]of IDX.isc){
+    const nl=Number(a['Numero lezioni']);if(!(nl>0))continue;
+    const f=a.Sospensione,e=toDay(a['Data scadenza']);
+    const sus=f===true||f===1||/^(vero|true|1|sì|si)$/i.test(String(f??''))||(e!=null&&e<=5);
+    const list=IDX.bySub.get(id)||[],n=list.length,l=list.length?list[list.length-1]:null;
+    const passed=l&&(l.d<T||(l.d===T&&7+l.h<=nowH));
+    const done=(n>=nl&&passed)||(e!=null&&e<T&&e>5);
+    const np=Number(a.NProroga),pr=String(a.Proroga??'').trim().toLowerCase();
+    const pro=Number.isFinite(np)&&np>0?np:(pr===''||pr==='0'||pr==='no'||pr==='false'?0:1);
+    const tipId=Number(a.Tipologia),p=IDX.pac.get(tipId);
+    out.push({id,name:cliName(IDX.cli.get(Number(a.ID_cliente))),tipId,tip:p?p.name:'—',fr:String(a.Frequenza||''),s:toDay(a['Data iscrizione']),e:sus?null:e,l:l?l.d:null,nl,n,pro,st:sus?'sus':(done?'end':'run')})}
+  return out}
+
+/* ---------- interfaccia ---------- */
+let VIEW='cal',SEL=todaySerial(),SUBST='run',SHOW_REN=true;try{SHOW_REN=localStorage.getItem('armony-phone-ren')!=='0'}catch(e){}
+function showView(v){
+  VIEW=v;
+  for(const x of['login','cal','sub'])$('#v-'+x).hidden=(x!==v);
+  const nav=v==='login'?'none':'flex';$('#nav').style.display=nav;
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
+
+function setStamp(){
+  const el=$('#stamp');
+  if(!CACHE){el.textContent='Nessun dato';return}
+  const d=new Date(CACHE.updated_at);
+  el.textContent='Dati del '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' alle '+pad(d.getHours())+':'+pad(d.getMinutes())}
+function setBanner(msg){const b=$('#banner');b.hidden=!msg;b.textContent=msg||''}
+
+function renderCal(){
+  const T=todaySerial(),p=parts(SEL),mon=SEL-((p.wd+6)%7);
+  let h='';
+  for(let i=0;i<7;i++){
+    const d=mon+i,q=parts(d),has=(IDX&&(IDX.byDay.get(d)||[]).length>0),hr=!has&&SHOW_REN&&renCount(d)>0;
+    h+='<button class="day'+(q.wd===0?' sun':'')+(holiday(d)?' hol':'')+(d===T?' today':'')+(has?' has':(hr?' hasren':''))+'" data-d="'+d+'" aria-pressed="'+(d===SEL)+'"><small>'+GS[q.wd]+'</small><b>'+q.d+'</b><i></i></button>'}
+  $('#days').innerHTML=h;
+  const lt=longDay(SEL);$('#dayTitle').textContent=lt.charAt(0).toUpperCase()+lt.slice(1);
+  const slots=daySlots(SEL),un=dayUnplaced(SEL),np=slots.reduce((a,s)=>a+s.people.length,0),nl=slots.filter(s=>s.people.length).length,nr=SHOW_REN?renCount(SEL):0;
+  $('#daySub').textContent=(nl?fmt(np)+(np===1?' iscritto':' iscritti')+' in '+fmt(nl)+(nl===1?' lezione':' lezioni'):'')+(nl&&nr?' · ':'')+(nr?fmt(nr)+(nr===1?' rinnovo previsto':' rinnovi previsti'):'');
+  $('#dayLeg').hidden=!nr;
+  const cl=closureLabel(SEL),pn=partialNote(SEL);
+  $('#dayClosed').innerHTML=(cl?'<div class="closed"><b>Studio chiuso</b> · '+esc(cl)+'</div>':'')+(pn?'<div class="closed">'+esc(pn)+'</div>':'');
+  const now=new Date(),nowH=now.getHours();
+  $('#slots').innerHTML=slots.length?slots.map(s=>{
+    const c=tipColor(s.tip),p2=IDX.pac.get(s.tip),max=p2?p2.max:0,past=SEL<T||(SEL===T&&7+s.h<=nowH);
+    const only=!s.people.length;
+    return'<div class="slot'+(past?' past':'')+(only?' ren-only':'')+'" style="border-left-color:'+c[1]+';'+(only?'':'background:linear-gradient(90deg,'+c[0]+'55,transparent 60%),var(--card)')+'"><div class="t">'+hourLabel(s.h)+'</div><div class="b"><div class="h"><b>'+esc(p2?p2.name:'—')+'</b><span>'+(only?'rinnovi previsti':s.people.length+(max?' / '+max:''))+'</span></div>'+s.people.map(x=>'<div class="n">'+esc(x.name)+'<span>'+esc(x.lab)+(x.last?' · ultima':'')+'</span></div>').join('')+(s.ren.length?(only?'':'<div class="rn-div">Rinnovi previsti</div>')+s.ren.map(n=>'<div class="rn">'+esc(n)+'</div>').join(''):'')+'</div></div>'}).join('')
+      +(un.length?'<div class="un"><div class="rn-div">Rinnovi previsti · orario da definire</div>'+un.map(n=>'<div class="rn">'+esc(n)+'</div>').join('')+'</div>':'')
+    :(un.length?'<div class="un"><div class="rn-div">Rinnovi previsti · orario da definire</div>'+un.map(n=>'<div class="rn">'+esc(n)+'</div>').join('')+'</div>':(cl?'':'<div class="empty">Nessuna lezione in questo giorno.</div>'))}
+
+let SUBS_CACHE=[];
+function renderSubs(){
+  const all=subsRows(),sel=$('#tipSel'),cur=sel.value;
+  const tips=[...new Set(all.map(x=>x.tip))].sort((a,b)=>a.localeCompare(b,'it'));
+  sel.innerHTML='<option value="">Tutte le tipologie</option>'+tips.map(t=>'<option'+(t===cur?' selected':'')+'>'+esc(t)+'</option>').join('');
+  const q=$('#q').value.trim().toLocaleLowerCase('it'),tip=sel.value,CAP=200;
+  const L=all.filter(x=>(SUBST==='all'||x.st===SUBST)&&(!tip||x.tip===tip)&&(!q||x.name.toLocaleLowerCase('it').includes(q)))
+    .sort((a,b)=>a.name.localeCompare(b.name,'it')||(b.s??0)-(a.s??0)||b.id-a.id);
+  SUBS_CACHE=L;
+  $('#subCount').textContent=fmt(L.length)+(L.length===1?' abbonamento':' abbonamenti')+(L.length>CAP?' · mostrati i primi '+CAP+': affina la ricerca':'');
+  const lab={run:'In corso',end:'Concluso',sus:'Sospeso'};
+  $('#subList').innerHTML=L.slice(0,CAP).map((x,i)=>{
+    const c=tipColor(x.tipId);
+    return'<button class="sub-i" data-i="'+i+'" style="border-left-color:'+c[1]+'"><div class="r1"><b>'+esc(x.name)+'</b><span class="st '+x.st+'">'+lab[x.st]+'</span></div><div class="r2"><span>'+esc(x.tip)+'</span><span>'+esc(x.fr)+'</span><span>Lezioni '+x.n+' / '+x.nl+'</span>'+(x.st==='run'&&x.e?'<span>Scade il '+dmy(x.e)+'</span>':'')+'</div></button>'}).join('')||'<div class="empty">Nessun abbonamento.</div>'}
+
+function openSub(x){
+  const T=todaySerial(),nowH=new Date().getHours(),lab={run:'In corso',end:'Concluso',sus:'Sospeso'};
+  const list=IDX.bySub.get(x.id)||[];
+  $('#sheet').innerHTML='<div class="top"><div><h3>'+esc(x.name)+'</h3><span class="st '+x.st+'">'+lab[x.st]+'</span></div><button class="x" id="dx" aria-label="Chiudi">✕</button></div>'
+    +'<dl class="kv"><dt>Tipologia</dt><dd>'+esc(x.tip)+'</dd><dt>Frequenza</dt><dd>'+esc(x.fr||'—')+'</dd><dt>Iscrizione</dt><dd>'+dmy(x.s)+'</dd><dt>Scadenza</dt><dd>'+(x.st==='sus'?'—':dmy(x.e))+'</dd><dt>Lezioni</dt><dd>'+x.n+' / '+x.nl+'</dd><dt>Ultima lezione</dt><dd>'+dmy(x.l)+'</dd>'+(x.pro?'<dt>Proroghe</dt><dd>'+x.pro+'</dd>':'')+'</dl>'
+    +'<h3 style="font-size:16px;margin:6px 0 2px">Lezioni</h3><ul class="ls">'+(list.map((l,i)=>{const past=l.d<T||(l.d===T&&7+l.h<=nowH);return'<li class="'+(past?'p':'')+'"><span>'+(i+1)+'. '+GS[parts(l.d).wd]+' '+dmy(l.d)+'</span><span>'+hourLabel(l.h)+(past?' ✓':'')+'</span></li>'}).join('')||'<li>Nessuna lezione</li>')+'</ul>';
+  $('#dx').onclick=()=>$('#dlg').close();
+  $('#dlg').showModal()}
+
+function renderAll(){
+  setStamp();
+  if(!CACHE){$('#slots').innerHTML='';$('#subList').innerHTML='';return}
+  renderCal();renderSubs()}
+
+/* ---------- aggiornamento ---------- */
+function applyCache(c){CACHE=c;IDX=c?buildIndex(c.payload):null}
+let syncing=false;
+async function sync(manual){
+  if(syncing)return;
+  if(!SESS){if(!CACHE)showView('login');else setBanner('Per aggiornare i dati devi accedere di nuovo. Tocca ↻.');return}
+  syncing=true;$('#refresh').classList.add('spin');
+  try{
+    const meta=await api('/rest/v1/dashboard_data?select=updated_at&limit=1');
+    netOk=true;
+    if(!meta.length){
+      if(!CACHE){showView('cal');setBanner('Nessun dato ricevuto dal PC. Apri il cruscotto sul PC, attiva la sincronizzazione e riprova.')}
+      return}
+    const upd=meta[0].updated_at;
+    if(!CACHE||CACHE.updated_at!==upd){
+      const rows=await api('/rest/v1/dashboard_data?select=payload,updated_at&limit=1');
+      if(rows.length){const c={payload:rows[0].payload,updated_at:rows[0].updated_at,fetched_at:Date.now()};await kvPut('cache',c);applyCache(c);renderAll()}}
+    setBanner('');
+    if(VIEW==='login')showView('cal')
+  }catch(e){
+    if(e.needLogin){setBanner(CACHE?'Accesso scaduto: mostro gli ultimi dati ricevuti. Tocca ↻ per accedere.':'');if(!CACHE)showView('login')}
+    else{netOk=false;setBanner(CACHE?'Sei senza rete: mostro gli ultimi dati ricevuti ('+$('#stamp').textContent.toLowerCase()+').':'Non riesco a collegarmi. Riprova tra poco.')}
+  }finally{syncing=false;$('#refresh').classList.remove('spin')}}
+
+/* ---------- eventi ---------- */
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showView(b.dataset.v);window.scrollTo(0,0)});
+$('#days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;SEL=+b.dataset.d;renderCal()});
+$('#wPrev').onclick=()=>{SEL-=7;renderCal()};
+$('#wNext').onclick=()=>{SEL+=7;renderCal()};
+function paintTog(){$('#togRen').setAttribute('aria-pressed',SHOW_REN)}
+$('#togRen').onclick=()=>{SHOW_REN=!SHOW_REN;try{localStorage.setItem('armony-phone-ren',SHOW_REN?'1':'0')}catch(e){}paintTog();renderCal()};paintTog();
+$('#goToday').onclick=()=>{SEL=todaySerial();renderCal()};
+$('#goDate').addEventListener('change',e=>{const d=toDay(e.target.value);if(d!=null){SEL=d;renderCal()}});
+$('#q').addEventListener('input',renderSubs);
+$('#tipSel').addEventListener('change',renderSubs);
+$('#stChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SUBST=b.dataset.v;document.querySelectorAll('#stChips button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSubs()});
+$('#subList').addEventListener('click',e=>{const b=e.target.closest('.sub-i');if(!b)return;openSub(SUBS_CACHE[+b.dataset.i])});
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+$('#refresh').onclick=()=>{if(!SESS){showView('login');return}sync(true)};
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('#loginBtn'),err=$('#loginErr');err.textContent='';btn.disabled=true;btn.textContent='Accesso…';
+  try{
+    const j=await authCall('password',{email:$('#em').value.trim(),password:$('#pw').value});
+    saveSess(sessFrom(j));$('#pw').value='';showView('cal');setBanner('');await sync(true)}
+  catch(x){err.textContent=(x.status===400||x.status===401)?'Email o password non corrette.':'Non riesco ad accedere: controlla la connessione.'}
+  finally{btn.disabled=false;btn.textContent='Entra'}});
+let DAY0=todaySerial();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(todaySerial()!==DAY0){DAY0=todaySerial();SEL=DAY0;if(CACHE)renderAll()}sync(false)}});
+window.addEventListener('online',()=>sync(false));
+setInterval(()=>{if(!document.hidden)sync(false)},POLL_MS);
+
+/* ---------- avvio ---------- */
+(async()=>{
+  if(!SUPA_URL||!SUPA_KEY){showView('login');$('#loginErr').textContent='Manca il file armony-config.js accanto a index.html: l\u2019app non sa a quale archivio collegarsi.';$('#loginBtn').disabled=true;return}
+  const c=await kvGet('cache');
+  if(c&&c.payload){applyCache(c);showView('cal');renderAll()}
+  else showView(SESS?'cal':'login');
+  sync(false)})();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
