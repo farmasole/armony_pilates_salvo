@@ -378,12 +378,12 @@ function renderSubs(){
   const lab={run:'In corso',end:'Concluso',sus:'Sospeso',ps:'Prova / singolo'};
   $('#subList').innerHTML=L.slice(0,CAP).map((x,i)=>{
     const c=tipColor(x.tipId);
-    return'<button class="sub-i" data-i="'+i+'" style="border-left-color:'+c[1]+'"><div class="r1"><b>'+esc(x.name)+'</b><span class="st '+x.st+'">'+lab[x.st]+'</span></div><div class="r2"><span>'+esc(x.tip)+'</span><span>'+esc(x.fr)+'</span>'+(x.st==='ps'?'<span>Lezione del '+dmy(x.l)+(x.h!=null?' alle '+hourLabel(x.h):'')+'</span>':'<span>Lezioni '+x.n+' / '+x.nl+'</span>')+(x.st==='run'&&x.e?'<span>Scade il '+dmy(x.e)+'</span>':'')+'</div></button>'}).join('')||'<div class="empty">Nessun abbonamento.</div>'}
+    return'<button class="sub-i" data-i="'+i+'" style="border-left-color:'+c[1]+'"><div class="r1"><b>'+esc(x.name)+'</b><span class="st '+x.st+'">'+(x.st==='ps'?(x.nl===-1?'Prova':'Singolo'):lab[x.st])+'</span></div><div class="r2"><span>'+esc(x.tip)+'</span><span>'+esc(x.fr)+'</span>'+(x.st==='ps'?'<span>Lezione del '+dmy(x.l)+(x.h!=null?' alle '+hourLabel(x.h):'')+'</span>':'<span>Lezioni '+x.n+' / '+x.nl+'</span>')+(x.st==='run'&&x.e?'<span>Scade il '+dmy(x.e)+'</span>':'')+'</div></button>'}).join('')||'<div class="empty">Nessun abbonamento.</div>'}
 
 function openSub(x){
   const T=todaySerial(),nowH=new Date().getHours(),lab={run:'In corso',end:'Concluso',sus:'Sospeso',ps:'Prova / singolo'};
   const list=IDX.bySub.get(x.id)||[];
-  $('#sheet').innerHTML='<div class="top"><div><h3>'+esc(x.name)+'</h3><span class="st '+x.st+'">'+lab[x.st]+'</span></div><button class="x" id="dx" aria-label="Chiudi">✕</button></div>'
+  $('#sheet').innerHTML='<div class="top"><div><h3>'+esc(x.name)+'</h3><span class="st '+x.st+'">'+(x.st==='ps'?(x.nl===-1?'Prova':'Singolo'):lab[x.st])+'</span></div><button class="x" id="dx" aria-label="Chiudi">✕</button></div>'
     +'<dl class="kv"><dt>Tipologia</dt><dd>'+esc(x.tip)+'</dd><dt>'+(x.st==='ps'?'Tipo':'Frequenza')+'</dt><dd>'+esc(x.fr||'—')+'</dd><dt>Data</dt><dd>'+dmy(x.s)+'</dd>'+(x.st==='ps'?'':'<dt>Scadenza</dt><dd>'+(x.st==='sus'?'—':dmy(x.e))+'</dd><dt>Lezioni</dt><dd>'+x.n+' / '+x.nl+'</dd><dt>Ultima lezione</dt><dd>'+dmy(x.l)+'</dd>'+(x.pro?'<dt>Proroghe</dt><dd>'+x.pro+'</dd>':''))+'</dl>'
     +'<h3 style="font-size:16px;margin:6px 0 2px">Lezioni</h3><ul class="ls">'+(list.map((l,i)=>{const past=l.d<T||(l.d===T&&7+l.h<=nowH);return'<li class="'+(past?'p':'')+'"><span>'+(i+1)+'. '+GS[parts(l.d).wd]+' '+dmy(l.d)+'</span><span>'+hourLabel(l.h)+(past?' ✓':'')+'</span></li>'}).join('')||'<li>Nessuna lezione</li>')+'</ul>';
   $('#dx').onclick=()=>$('#dlg').close();
