@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#f3f3ef">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Armony">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Studio Armony Pilates</title>
 <style>
 :root{--bg:#f4f4ef;--card:#fff;--fg:#1c1c19;--fg2:#55544e;--mut:#7a796f;--line:#e3e2da;--accent:#364086;--accent-ink:#fff;--hd-bg:#edf0f9;--hd-line:#dadde7;--hd-sub:#6c7191;--logo:#1a12ee;--warn:#8a5a00;--warn-bg:#fff4dc;--hol:#a3473a;--hol-bg:#fbefed}
@@ -64,6 +68,7 @@ h2{font-size:18px;margin:10px 0 2px}
 .slot .n{font-size:15px;display:flex;justify-content:space-between;gap:8px}
 .slot .n span{color:var(--mut);font-size:13px;white-space:nowrap}
 .empty{color:var(--mut);text-align:center;padding:28px 10px}
+.tg{font-style:normal;font-size:12px;font-weight:700;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 8px}
 .rn-div{border-top:1px solid var(--line);margin-top:6px;padding-top:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
 .rn{font-style:italic;color:var(--fg2);font-size:15px}
 .rn::before{content:"↻ ";font-style:normal;color:var(--accent);font-weight:700}
@@ -77,8 +82,8 @@ h2{font-size:18px;margin:10px 0 2px}
 /* abbonamenti */
 .bar{display:grid;gap:8px;margin-bottom:8px}
 .bar input[type=search],.bar select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
-.chips{display:flex;gap:6px}
-.chips button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 4px;font-size:14px;cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{flex:1 1 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 4px;font-size:14px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
 .cnt{color:var(--mut);font-size:13px;margin:4px 2px 8px}
 .sub-i{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;border-left-width:6px;cursor:pointer}
@@ -86,8 +91,8 @@ h2{font-size:18px;margin:10px 0 2px}
 .sub-i .r1 b{font-size:16px}
 .sub-i .r2{font-size:13px;color:var(--fg2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 12px}
 .st{font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);white-space:nowrap}
-.st.run{background:#e4f2e8;color:#1f5a33;border-color:#a9cfb4}.st.sus{background:#fff1d6;color:#7a5200;border-color:#e3c77f}.st.end{background:#eee;color:#555}
-@media(prefers-color-scheme:dark){.st.run{background:#1c3324;color:#9fd8b1;border-color:#2f5a3d}.st.sus{background:#3a2f12;color:#f0c46a;border-color:#6b5520}.st.end{background:#2a2a28;color:#bdbcb2}}
+.st.run{background:#e4f2e8;color:#1f5a33;border-color:#a9cfb4}.st.sus{background:#fff1d6;color:#7a5200;border-color:#e3c77f}.st.end{background:#eee;color:#555}.st.ps{background:#e8ebfb;color:#2c3578;border-color:#b5bdf0}
+@media(prefers-color-scheme:dark){.st.ps{background:#262a4d;color:#b9c2ff;border-color:#454c86}.st.run{background:#1c3324;color:#9fd8b1;border-color:#2f5a3d}.st.sus{background:#3a2f12;color:#f0c46a;border-color:#6b5520}.st.end{background:#2a2a28;color:#bdbcb2}}
 dialog{border:0;border-radius:18px 18px 0 0;padding:0;width:100%;max-width:560px;margin:auto 0 0;background:var(--bg);color:var(--fg);max-height:88vh}
 @media(min-width:600px){dialog{margin:auto;border-radius:18px}}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -158,6 +163,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
         <button data-v="run" aria-pressed="true">In corso</button>
         <button data-v="sus" aria-pressed="false">Sospesi</button>
         <button data-v="end" aria-pressed="false">Conclusi</button>
+        <button data-v="ps" aria-pressed="false">Prove e singoli</button>
         <button data-v="all" aria-pressed="false">Tutti</button>
       </div>
       <select id="tipSel" aria-label="Tipologia"><option value="">Tutte le tipologie</option></select>
@@ -261,8 +267,8 @@ function buildIndex(payload){
   for(const l of raw.lez||[]){
     const d=toDay(l.Giorno),h=Number(l.ID_orario),iid=Number(l.ID_iscr);
     if(d==null||!(h>=1&&h<=13))continue;
-    if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push({h,iid});
-    if(!bySub.has(iid))bySub.set(iid,[]);bySub.get(iid).push({d,h})}
+    if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push({h,iid,nom:String(l.Nominativo||'').trim()});
+    if(!bySub.has(iid))bySub.set(iid,[]);bySub.get(iid).push({d,h,nom:String(l.Nominativo||'').trim()})}
   for(const v of bySub.values())v.sort((a,b)=>a.d-b.d||a.h-b.h);
   const closures=(payload.closures||[]).map(x=>({from:Number(x.from),to:Number(x.to),label:String(x.label||'Chiusura studio'),h1:x.h1==null?null:Number(x.h1),h2:x.h2==null?null:Number(x.h2)})).filter(x=>isFinite(x.from)&&isFinite(x.to));
   const ren=new Map();
@@ -271,6 +277,7 @@ function buildIndex(payload){
     const h=(r.hours||[]).map(Number).find(x=>x>=1&&x<=13)||null;
     if(!ren.has(d))ren.set(d,[]);ren.get(d).push({name:String(r.name||'Cliente'),h,tip:Number(r.tip)||1})}
   return{raw,cli,pac,isc,byDay,bySub,closures,ren}}
+const nameFor=(c,nom)=>String((c&&(c.NominativoBreve||c.Nominativo||[c.Cognome,c.Nome].filter(Boolean).join(' ')))||nom||'Allievo').trim()||'Allievo';
 const cliName=c=>String((c&&(c.Nominativo||[c.Cognome,c.Nome].filter(Boolean).join(' ')||c.NominativoBreve||c.ID_cl))||'').trim()||'—';
 const part=x=>x.h1!=null&&x.h2!=null;
 function closureLabel(d){
@@ -290,7 +297,7 @@ function daySlots(d){
     const tip=Number(a.Tipologia)||0,key=l.h+'|'+tip;
     if(!map.has(key))map.set(key,{h:l.h,tip,people:[]});
     const nl=Number(a['Numero lezioni']),list=IDX.bySub.get(l.iid)||[],pos=list.findIndex(x=>x.d===d&&x.h===l.h)+1;
-    map.get(key).people.push({name:cliName(IDX.cli.get(Number(a.ID_cliente))),lab:nl>0?pos+' / '+nl:(nl===-2?'singolo':nl===-1?'prova':''),last:nl>0&&pos===list.length&&pos>0})}
+    map.get(key).people.push({name:nameFor(IDX.cli.get(Number(a.ID_cliente)),l.nom),lab:nl>0?pos+' / '+nl:'',tag:nl===-1?'Prova':(nl===-2?'Singolo':''),last:nl>0&&pos===list.length&&pos>0})}
   if(SHOW_REN)for(const r of IDX.ren.get(d)||[]){
     if(r.h==null)continue;
     const key=r.h+'|'+r.tip;
@@ -306,7 +313,11 @@ function subsRows(){
   if(!IDX)return[];
   const T=todaySerial(),nowH=new Date().getHours(),out=[];
   for(const[id,a]of IDX.isc){
-    const nl=Number(a['Numero lezioni']);if(!(nl>0))continue;
+    const nl=Number(a['Numero lezioni']);
+    if(nl===-1||nl===-2){
+      const L=IDX.bySub.get(id)||[],f=L[0];
+      out.push({id,name:nameFor(IDX.cli.get(Number(a.ID_cliente)),f&&f.nom),tipId:Number(a.Tipologia),tip:(IDX.pac.get(Number(a.Tipologia))||{name:'—'}).name,fr:nl===-1?'Lezione di prova':'Ingresso singolo',s:toDay(a['Data iscrizione']),e:null,l:f?f.d:null,h:f?f.h:null,nl,n:L.length,pro:0,st:'ps'});continue}
+    if(!(nl>0))continue;
     const f=a.Sospensione,e=toDay(a['Data scadenza']);
     const sus=f===true||f===1||/^(vero|true|1|sì|si)$/i.test(String(f??''))||(e!=null&&e<=5);
     const list=IDX.bySub.get(id)||[],n=list.length,l=list.length?list[list.length-1]:null;
@@ -350,7 +361,7 @@ function renderCal(){
   $('#slots').innerHTML=slots.length?slots.map(s=>{
     const c=tipColor(s.tip),p2=IDX.pac.get(s.tip),max=p2?p2.max:0,past=SEL<T||(SEL===T&&7+s.h<=nowH);
     const only=!s.people.length;
-    return'<div class="slot'+(past?' past':'')+(only?' ren-only':'')+'" style="border-left-color:'+c[1]+';'+(only?'':'background:linear-gradient(90deg,'+c[0]+'55,transparent 60%),var(--card)')+'"><div class="t">'+hourLabel(s.h)+'</div><div class="b"><div class="h"><b>'+esc(p2?p2.name:'—')+'</b><span>'+(only?'rinnovi previsti':s.people.length+(max?' / '+max:''))+'</span></div>'+s.people.map(x=>'<div class="n">'+esc(x.name)+'<span>'+esc(x.lab)+(x.last?' · ultima':'')+'</span></div>').join('')+(s.ren.length?(only?'':'<div class="rn-div">Rinnovi previsti</div>')+s.ren.map(n=>'<div class="rn">'+esc(n)+'</div>').join(''):'')+'</div></div>'}).join('')
+    return'<div class="slot'+(past?' past':'')+(only?' ren-only':'')+'" style="border-left-color:'+c[1]+';'+(only?'':'background:linear-gradient(90deg,'+c[0]+'55,transparent 60%),var(--card)')+'"><div class="t">'+hourLabel(s.h)+'</div><div class="b"><div class="h"><b>'+esc(p2?p2.name:'—')+'</b><span>'+(only?'rinnovi previsti':s.people.length+(max?' / '+max:''))+'</span></div>'+s.people.map(x=>'<div class="n">'+esc(x.name)+'<span>'+(x.tag?'<i class="tg">'+x.tag+'</i>':esc(x.lab)+(x.last?' · ultima':''))+'</span></div>').join('')+(s.ren.length?(only?'':'<div class="rn-div">Rinnovi previsti</div>')+s.ren.map(n=>'<div class="rn">'+esc(n)+'</div>').join(''):'')+'</div></div>'}).join('')
       +(un.length?'<div class="un"><div class="rn-div">Rinnovi previsti · orario da definire</div>'+un.map(n=>'<div class="rn">'+esc(n)+'</div>').join('')+'</div>':'')
     :(un.length?'<div class="un"><div class="rn-div">Rinnovi previsti · orario da definire</div>'+un.map(n=>'<div class="rn">'+esc(n)+'</div>').join('')+'</div>':(cl?'':'<div class="empty">Nessuna lezione in questo giorno.</div>'))}
 
@@ -360,20 +371,20 @@ function renderSubs(){
   const tips=[...new Set(all.map(x=>x.tip))].sort((a,b)=>a.localeCompare(b,'it'));
   sel.innerHTML='<option value="">Tutte le tipologie</option>'+tips.map(t=>'<option'+(t===cur?' selected':'')+'>'+esc(t)+'</option>').join('');
   const q=$('#q').value.trim().toLocaleLowerCase('it'),tip=sel.value,CAP=200;
-  const L=all.filter(x=>(SUBST==='all'||x.st===SUBST)&&(!tip||x.tip===tip)&&(!q||x.name.toLocaleLowerCase('it').includes(q)))
-    .sort((a,b)=>a.name.localeCompare(b.name,'it')||(b.s??0)-(a.s??0)||b.id-a.id);
+  const L=all.filter(x=>(SUBST==='all'?x.st!=='ps':x.st===SUBST)&&(!tip||x.tip===tip)&&(!q||x.name.toLocaleLowerCase('it').includes(q)))
+    .sort((a,b)=>SUBST==='ps'?((b.l??0)-(a.l??0)||b.id-a.id):(a.name.localeCompare(b.name,'it')||(b.s??0)-(a.s??0)||b.id-a.id));
   SUBS_CACHE=L;
   $('#subCount').textContent=fmt(L.length)+(L.length===1?' abbonamento':' abbonamenti')+(L.length>CAP?' · mostrati i primi '+CAP+': affina la ricerca':'');
-  const lab={run:'In corso',end:'Concluso',sus:'Sospeso'};
+  const lab={run:'In corso',end:'Concluso',sus:'Sospeso',ps:'Prova / singolo'};
   $('#subList').innerHTML=L.slice(0,CAP).map((x,i)=>{
     const c=tipColor(x.tipId);
-    return'<button class="sub-i" data-i="'+i+'" style="border-left-color:'+c[1]+'"><div class="r1"><b>'+esc(x.name)+'</b><span class="st '+x.st+'">'+lab[x.st]+'</span></div><div class="r2"><span>'+esc(x.tip)+'</span><span>'+esc(x.fr)+'</span><span>Lezioni '+x.n+' / '+x.nl+'</span>'+(x.st==='run'&&x.e?'<span>Scade il '+dmy(x.e)+'</span>':'')+'</div></button>'}).join('')||'<div class="empty">Nessun abbonamento.</div>'}
+    return'<button class="sub-i" data-i="'+i+'" style="border-left-color:'+c[1]+'"><div class="r1"><b>'+esc(x.name)+'</b><span class="st '+x.st+'">'+lab[x.st]+'</span></div><div class="r2"><span>'+esc(x.tip)+'</span><span>'+esc(x.fr)+'</span>'+(x.st==='ps'?'<span>Lezione del '+dmy(x.l)+(x.h!=null?' alle '+hourLabel(x.h):'')+'</span>':'<span>Lezioni '+x.n+' / '+x.nl+'</span>')+(x.st==='run'&&x.e?'<span>Scade il '+dmy(x.e)+'</span>':'')+'</div></button>'}).join('')||'<div class="empty">Nessun abbonamento.</div>'}
 
 function openSub(x){
-  const T=todaySerial(),nowH=new Date().getHours(),lab={run:'In corso',end:'Concluso',sus:'Sospeso'};
+  const T=todaySerial(),nowH=new Date().getHours(),lab={run:'In corso',end:'Concluso',sus:'Sospeso',ps:'Prova / singolo'};
   const list=IDX.bySub.get(x.id)||[];
   $('#sheet').innerHTML='<div class="top"><div><h3>'+esc(x.name)+'</h3><span class="st '+x.st+'">'+lab[x.st]+'</span></div><button class="x" id="dx" aria-label="Chiudi">✕</button></div>'
-    +'<dl class="kv"><dt>Tipologia</dt><dd>'+esc(x.tip)+'</dd><dt>Frequenza</dt><dd>'+esc(x.fr||'—')+'</dd><dt>Iscrizione</dt><dd>'+dmy(x.s)+'</dd><dt>Scadenza</dt><dd>'+(x.st==='sus'?'—':dmy(x.e))+'</dd><dt>Lezioni</dt><dd>'+x.n+' / '+x.nl+'</dd><dt>Ultima lezione</dt><dd>'+dmy(x.l)+'</dd>'+(x.pro?'<dt>Proroghe</dt><dd>'+x.pro+'</dd>':'')+'</dl>'
+    +'<dl class="kv"><dt>Tipologia</dt><dd>'+esc(x.tip)+'</dd><dt>'+(x.st==='ps'?'Tipo':'Frequenza')+'</dt><dd>'+esc(x.fr||'—')+'</dd><dt>Data</dt><dd>'+dmy(x.s)+'</dd>'+(x.st==='ps'?'':'<dt>Scadenza</dt><dd>'+(x.st==='sus'?'—':dmy(x.e))+'</dd><dt>Lezioni</dt><dd>'+x.n+' / '+x.nl+'</dd><dt>Ultima lezione</dt><dd>'+dmy(x.l)+'</dd>'+(x.pro?'<dt>Proroghe</dt><dd>'+x.pro+'</dd>':''))+'</dl>'
     +'<h3 style="font-size:16px;margin:6px 0 2px">Lezioni</h3><ul class="ls">'+(list.map((l,i)=>{const past=l.d<T||(l.d===T&&7+l.h<=nowH);return'<li class="'+(past?'p':'')+'"><span>'+(i+1)+'. '+GS[parts(l.d).wd]+' '+dmy(l.d)+'</span><span>'+hourLabel(l.h)+(past?' ✓':'')+'</span></li>'}).join('')||'<li>Nessuna lezione</li>')+'</ul>';
   $('#dx').onclick=()=>$('#dlg').close();
   $('#dlg').showModal()}
